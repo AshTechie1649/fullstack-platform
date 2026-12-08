@@ -8,13 +8,17 @@ const AppError = require('./utils/AppError');
 const globalErrorHandler = require('./middleware/errorHandler');
 
 const authRouter = require('./routes/authRoutes');
+const productRouter = require('./routes/productRoutes');
 
 const app = express();
+
+// Enable nested query string parsing (e.g. price[gte]=100 -> req.query.price.gte)
+app.set('query parser', 'extended');
 
 // 1. Security Headers
 app.use(helmet());
 
-// 2. CORS configuration (credentials: true allows cookies over CORS)
+// 2. CORS configuration
 app.use(
   cors({
     origin: process.env.CLIENT_URL || 'http://localhost:5173',
@@ -41,6 +45,7 @@ app.use(cookieParser());
 
 // 6. Application Routes
 app.use('/api/auth', authRouter);
+app.use('/api/products', productRouter);
 
 // 7. Health Route
 app.get('/api/health', (req, res) => {
