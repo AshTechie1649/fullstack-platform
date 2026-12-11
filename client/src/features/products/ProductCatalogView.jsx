@@ -26,19 +26,25 @@ export function ProductCatalogView() {
 
   // Local immediate input buffers for 0ms UI responsiveness
   const [searchInput, setSearchInput] = useState(urlSearch);
+  const [prevUrlSearch, setPrevUrlSearch] = useState(urlSearch);
+
   const [priceInput, setPriceInput] = useState(urlMaxPrice);
+  const [prevUrlMaxPrice, setPrevUrlMaxPrice] = useState(urlMaxPrice);
+
+  // Sync local buffers during render when URL changes externally (Back/Forward/Reset)
+  // Avoids cascading renders from synchronous setState inside useEffect
+  if (urlSearch !== prevUrlSearch) {
+    setPrevUrlSearch(urlSearch);
+    setSearchInput(urlSearch);
+  }
+
+  if (urlMaxPrice !== prevUrlMaxPrice) {
+    setPrevUrlMaxPrice(urlMaxPrice);
+    setPriceInput(urlMaxPrice);
+  }
 
   const debouncedSearch = useDebounce(searchInput, 350);
   const debouncedPrice = useDebounce(priceInput, 300);
-
-  // Sync local buffers when browser Back/Forward changes the URL externally
-  useEffect(() => {
-    setSearchInput(urlSearch);
-  }, [urlSearch]);
-
-  useEffect(() => {
-    setPriceInput(urlMaxPrice);
-  }, [urlMaxPrice]);
 
   // Sync debounced search to URL without polluting history
   useEffect(() => {
@@ -79,7 +85,6 @@ export function ProductCatalogView() {
     if (key !== 'page') {
       next.set('page', '1');
     }
-    // Push history only for explicit page/category jumps; replace for in-place refinements
     setSearchParams(next, { replace: key !== 'page' && key !== 'category' });
   };
 
