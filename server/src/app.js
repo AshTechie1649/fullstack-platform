@@ -9,6 +9,7 @@ const globalErrorHandler = require('./middleware/errorHandler');
 
 const authRouter = require('./routes/authRoutes');
 const productRouter = require('./routes/productRoutes');
+const orderRouter = require('./routes/orderRoutes');
 
 const app = express();
 
@@ -46,6 +47,7 @@ app.use(cookieParser());
 // 6. Application Routes
 app.use('/api/auth', authRouter);
 app.use('/api/products', productRouter);
+app.use('/api/orders', orderRouter);
 
 // 7. Health Route
 app.get('/api/health', (req, res) => {
