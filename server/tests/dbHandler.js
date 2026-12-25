@@ -5,11 +5,15 @@ const { MongoMemoryServer } = require('mongodb-memory-server');
 let mongoServer;
 
 const connect = async () => {
+  if (mongoose.connection.readyState !== 0) {
+    await mongoose.disconnect();
+  }
   mongoServer = await MongoMemoryServer.create();
   const uri = mongoServer.getUri();
   await mongoose.connect(uri, {
     runtimeAdapters: { os },
   });
+  console.log('TEST DB CONNECTED, readyState:', mongoose.connection.readyState);
 };
 
 const clearDatabase = async () => {
@@ -30,8 +34,4 @@ const closeDatabase = async () => {
   }
 };
 
-module.exports = {
-  connect,
-  clearDatabase,
-  closeDatabase,
-};
+module.exports = { connect, clearDatabase, closeDatabase };
